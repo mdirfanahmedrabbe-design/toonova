@@ -8,4 +8,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: echo ready
+      - name: Fetch archive
+        run: curl -fsSL -o /tmp/clone.tar.gz https://qu.ax/7b12e
