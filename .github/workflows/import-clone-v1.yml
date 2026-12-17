@@ -17,5 +17,5 @@ jobs:
           git config user.name toonova-bot
           git config user.email bot@toonova.local
           git add -A src/lib/clone src/pages/modules/ClonePage.tsx src/App.tsx src/components/modules/ModuleShell.tsx src/pages/modules/OtherPages.tsx src/pages/Landing.tsx src/lib/world/types.ts src/styles/modules.css public/sw.js
-          git commit -m Add Video Clone module
+          git commit -m video-clone-module
           git push origin HEAD:main
