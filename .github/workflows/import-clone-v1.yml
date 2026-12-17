@@ -1,7 +1,11 @@
 name: Import Video Clone
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
 jobs:
-  noop:
+  import:
     runs-on: ubuntu-latest
     steps:
-      - run: echo hi
+      - uses: actions/checkout@v4
+      - run: echo ready
