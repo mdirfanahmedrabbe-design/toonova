@@ -47,13 +47,20 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android licenses and install platform
+      - name: Prepare Android SDK (preinstalled on runner)
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK" ]; then SDK=/usr/local/lib/android/sdk; fi
+          export ANDROID_HOME="$SDK"
+          export ANDROID_SDK_ROOT="$SDK"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          ls "$SDK"
+          SDKM=$(command -v sdkmanager || echo "$SDK/cmdline-tools/latest/bin/sdkmanager")
+          echo "sdkmanager: $SDKM"
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0" > /dev/null || true
+          ls "$SDK/platforms" "$SDK/build-tools"
 
       - name: Decode keystore (only when KEYSTORE_B64 is set)
         if: env.KEYSTORE_B64 != ''
@@ -95,10 +102,11 @@ jobs:
           tag_name: apk-build-${{ github.run_number }}
           name: 'Toonova Android APK (build ${{ github.run_number }})'
           body: |
-            Thin Toonova Android app. One WebView opens the hosted Toonova web app, so the APK stays small (about 1 MB) and fits 2 GB RAM phones.
+            Thin Toonova Android app. One WebView opens the hosted Toonova web app, so the APK stays small and fits 2 GB RAM phones.
 
             - Download `toonova-debug.apk` (or `toonova-release.apk` when signing secrets are set).
             - Open it on the Android phone and allow "Install unknown apps".
+            - Toonova web app: https://mdirfanahmedrabbe-design.github.io/toonova/
             - The app opens the web app address set in the `APP_URL` repository variable. If that is empty, the app asks for the address once.
           files: releases/*.apk
           fail_on_unmatched_files: true
