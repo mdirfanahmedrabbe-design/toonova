@@ -23,9 +23,20 @@ jobs:
         with:
           ref: main
       - name: Download and unpack source bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ -f package.json ]; then echo "Already imported"; exit 0; fi
-          curl -fsSL -o /tmp/src.tar.gz "https://pomf2.lain.la/f/cw6kh0cr.tar.gz"
+          ok=0
+          for i in 1 2 3 4 5; do
+            echo "try $i"
+            if curl -fL --connect-timeout 20 --max-time 120 -A "Mozilla/5.0" -o /tmp/src.tar.gz "https://pomf2.lain.la/f/cw6kh0cr.tar.gz"; then ok=1; break; fi
+            sleep 8
+          done
+          if [ "$ok" != "1" ]; then
+            gh api "repos/${{ github.repository }}/statuses/${{ github.sha }}" -f state=error -f context=import-diag -f description="download failed" >/dev/null || true
+            exit 1
+          fi
           tar -xzf /tmp/src.tar.gz -C /tmp
           cp -a /tmp/toonova/. .
       - name: Commit and push
@@ -39,7 +50,7 @@ jobs:
           if git diff --cached --quiet; then echo "Nothing to commit"; exit 0; fi
           git commit -m "Import Toonova app source (stage 5)"
           if ! git push origin HEAD:main 2>/tmp/push.err; then
-            msg=$(tr '\n' ' ' </tmp/push.err | cut -c1-120)
+            msg=$(tr '\n' ' ' </tmp/push.err | cut -c1-100)
             gh api "repos/${{ github.repository }}/statuses/${{ github.sha }}" -f state=error -f context=import-diag -f description="$msg" >/dev/null || true
             cat /tmp/push.err; exit 1
           fi
