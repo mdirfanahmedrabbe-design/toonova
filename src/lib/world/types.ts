@@ -15,6 +15,8 @@ export interface VillageLook {
   build: 'slim' | 'average' | 'sturdy';
   ageLines: boolean;
   outfitType: 'panjabi-topi' | 'saree-hijab' | 'salwar-hijab' | 'child-kurta' | 'child-frock';
+  /** Optional village clothing style override used by the rig. */
+  style?: 'lungi' | 'panjabi' | 'saree' | 'frock' | 'kurta';
   accessories: string[];
   palette: string[];
 }

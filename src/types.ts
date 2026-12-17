@@ -1,15 +1,15 @@
-import type { ScenePlan } from './lib/world/types';
+import type { ScenePlan, VillageLook } from './lib/world/types';
 
 export type BodyId = 'slim' | 'average' | 'stocky' | 'tall' | 'petite';
 export type HairId = 'short' | 'bob' | 'long' | 'bun' | 'curly' | 'spiky' | 'buzz' | 'ponytail';
 export type EyeId = 'round' | 'almond' | 'wide' | 'sleepy' | 'sparkle';
 export type BrowId = 'soft' | 'bold' | 'arched' | 'straight' | 'express';
 export type RestMouthId = 'smile' | 'neutral' | 'pout' | 'grin';
-export type OutfitId = 'hoodie' | 'tee' | 'jacket' | 'sweater';
+export type OutfitId = 'hoodie' | 'tee' | 'jacket' | 'sweater' | 'panjabi' | 'saree' | 'lungi' | 'frock';
 
 export type MouthShape = 'closed' | 'A' | 'E' | 'I' | 'O' | 'U' | 'M';
 export type Expression = 'neutral' | 'happy' | 'sad' | 'angry' | 'surprised' | 'blink' | 'browsUp';
-export type BgPresetId = 'golden' | 'studio' | 'night' | 'meadow' | 'pop';
+export type BgPresetId = 'golden' | 'studio' | 'night' | 'meadow' | 'pop' | 'village';
 
 export interface Actor {
   id: string;
@@ -25,6 +25,12 @@ export interface Actor {
   mouth: RestMouthId;
   outfit: OutfitId;
   outfitColor: string;
+  gender?: 'male' | 'female';
+  age?: number;
+  /** Voice preset id kept from the village world store. */
+  voiceId?: string;
+  /** Permanent village look kept from the world store. */
+  villageLook?: VillageLook;
   createdAt: number;
 }
 
@@ -40,6 +46,8 @@ export interface BackgroundValue {
   preset: BgPresetId;
   color1: string;
   color2: string;
+  /** Village location id when preset is 'village'. */
+  locationId?: string;
 }
 
 export interface Keyframe<T> {

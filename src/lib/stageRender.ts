@@ -1,6 +1,7 @@
 import type { Actor, BackgroundValue, Layer, Pose, Project } from '../types';
 import { alpha, clamp, mix } from './color';
 import { drawCharacter, type RigLook } from './rig';
+import { drawVillageLocation } from './video/villageRender';
 import { sceneAt, type SceneFrameState } from './timeline';
 
 export const STAGE_W = 1280;
@@ -88,7 +89,13 @@ function hill(ctx: CanvasRenderingContext2D, color: string, y: number, peaks: [n
   ctx.fill();
 }
 
-export function drawBackground(ctx: CanvasRenderingContext2D, bg: BackgroundValue) {
+export function drawBackground(ctx: CanvasRenderingContext2D, bg: BackgroundValue, time = 0) {
+  if (bg.preset === 'village') {
+    ctx.save();
+    drawVillageLocation(ctx, bg.locationId || 'tin-house', time);
+    ctx.restore();
+    return;
+  }
   const grad = ctx.createLinearGradient(0, 0, 0, STAGE_H);
   grad.addColorStop(0, bg.color1);
   grad.addColorStop(1, bg.color2);
@@ -344,6 +351,8 @@ export interface GhostFrame {
 export interface RenderOptions {
   width?: number;
   height?: number;
+  /** Scene time in seconds, used by animated village backgrounds. */
+  time?: number;
   ghostPrev?: GhostFrame;
   ghostNext?: GhostFrame;
   selectedActor?: boolean;
@@ -364,7 +373,7 @@ export function renderScene(
   ctx.clearRect(0, 0, outW, outH);
   ctx.scale(outW / STAGE_W, outH / STAGE_H);
 
-  drawBackground(ctx, state.background);
+  drawBackground(ctx, state.background, options.time ?? 0);
 
   for (const layer of layers) if (layer.type === 'back') drawLayer(ctx, layer);
 

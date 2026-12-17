@@ -9,7 +9,7 @@ import type {
   Project,
   Tracks,
 } from '../types';
-import { BUILTIN_ACTORS, backgroundPreset, defaultPose } from './actorData';
+import { BUILTIN_ACTORS, defaultPose, villageBackground } from './actorData';
 import { uid } from './timeline';
 
 const KEY = {
@@ -134,13 +134,13 @@ export function createDemoProject(actor: Actor = BUILTIN_ACTORS[0]): Project {
   const jaw = [...a.jaw, ...b.jaw, ...c.jaw].sort((x, y2) => x.time - y2.time);
   const mouth = [...a.mouth, ...b.mouth, ...c.mouth].sort((x, y2) => x.time - y2.time);
 
-  const golden = backgroundPreset('golden');
-  const studio = backgroundPreset('studio');
+  const yard = villageBackground('yard');
+  const paddy = villageBackground('paddy-field');
   const background: Keyframe<BackgroundValue>[] = [
-    { id: uid('bg'), time: 0, value: golden },
-    { id: uid('bg'), time: 3.92, value: golden },
-    { id: uid('bg'), time: 4, value: studio },
-    { id: uid('bg'), time: 8, value: studio },
+    { id: uid('bg'), time: 0, value: yard },
+    { id: uid('bg'), time: 3.92, value: yard },
+    { id: uid('bg'), time: 4, value: paddy },
+    { id: uid('bg'), time: 8, value: paddy },
   ];
 
   const now = Date.now();
@@ -164,7 +164,7 @@ export function createBlankProject(actor: Actor, index = 1): Project {
     jaw: [{ id: uid('jaw'), time: 0, value: 0 }],
     mouth: [{ id: uid('mo'), time: 0, value: 'closed' }],
     expression: [{ id: uid('ex'), time: 0, value: 'neutral' }],
-    background: [{ id: uid('bg'), time: 0, value: backgroundPreset('studio') }],
+    background: [{ id: uid('bg'), time: 0, value: villageBackground('tin-house') }],
   };
   const now = Date.now();
   return {
@@ -180,10 +180,33 @@ export function createBlankProject(actor: Actor, index = 1): Project {
   };
 }
 
+/** Upgrade old saved scenes: western default actors and plain backdrops become village ones. */
+function migrateProject(p: Project): Project {
+  if (!p || !p.tracks) return p;
+  const builtin = BUILTIN_ACTORS.find((a) => a.id === p.actor?.id);
+  const actor = builtin && !p.actor.villageLook ? { ...builtin } : p.actor;
+  const bgKeys = (p.tracks.background || []).map((k) => {
+    const v = k.value;
+    if (!v) return k;
+    if (v.preset === 'studio') return { ...k, value: villageBackground('tin-house') };
+    if (v.preset === 'golden') return { ...k, value: villageBackground('yard') };
+    if (v.preset === 'village' && !v.locationId) return { ...k, value: villageBackground('tin-house') };
+    return k;
+  });
+  if (bgKeys.length && bgKeys[0].value.preset !== 'village') {
+    bgKeys[0] = { ...bgKeys[0], value: villageBackground('tin-house') };
+  }
+  return { ...p, actor, tracks: { ...p.tracks, background: bgKeys } };
+}
+
 export function loadProjects(): Project[] {
   const stored = safeRead<Project[]>(KEY.projects, []);
   if (Array.isArray(stored) && stored.length) {
-    return stored.filter((p) => p && p.id && p.tracks && p.actor);
+    const clean = stored.filter((p) => p && p.id && p.tracks && p.actor);
+    const migrated = clean.map(migrateProject);
+    const changed = migrated.some((p, i) => p !== clean[i]);
+    if (changed) safeWrite(KEY.projects, migrated);
+    return migrated;
   }
   const demo = createDemoProject(BUILTIN_ACTORS[0]);
   safeWrite(KEY.projects, [demo]);

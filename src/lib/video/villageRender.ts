@@ -1138,6 +1138,7 @@ export interface CharacterDrawOptions {
   emotion?: string;
   mouthOpen?: number; mouthShape?: VowelShape | 'closed';
   speaking?: boolean;
+  blink?: boolean;
   nameTag?: string;
   dim?: number;
 }
@@ -1163,9 +1164,12 @@ export function drawVillageCharacter(ctx: CanvasRenderingContext2D, resident: Re
   const primaryDark = shade(primary, -0.16);
   const accentCol = look.outfitAccent;
   const headCol = isFemale ? accentCol : (look.topiColor || accentCol);
-  const hijabLong = look.hijabStyle === 'long';
   const S = opts.scale * childScale;
   const R = isChild ? 27 : 31;
+  const hashStr = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
+  const lookSeed = hashStr((resident.id || '') + (resident.name || ''));
+  const style = look.style ?? (isFemale ? (isChild ? 'frock' : 'saree') : isChild ? 'kurta' : (isElder || lookSeed % 3 === 0 ? 'panjabi' : 'lungi'));
+  const hairCol = '#1E1717';
   const torso = isChild ? 50 : 72;
   const legLen = isChild ? 44 : 72;
   const shoulderW = isChild ? 25 : 34;
@@ -1217,7 +1221,7 @@ export function drawVillageCharacter(ctx: CanvasRenderingContext2D, resident: Re
 
   // ------- Legs (behind body) -------
   const legW = isChild ? 18 : 22;
-  const legCol = mix(primary, '#2B3350', 0.35);
+  const legCol = style === 'lungi' ? skin : mix(primary, '#2B3350', 0.35);
   // For sitting, legs fold outward and forward in a simple cross-legged shape.
   for (const side of [-1, 1] as const) {
     const legRot = sit > 0.05
@@ -1226,7 +1230,7 @@ export function drawVillageCharacter(ctx: CanvasRenderingContext2D, resident: Re
     const bend = sit > 0.05
       ? -side * 1.35 * sit
       : side * 0.08 + (side === -1 ? limb.kneeL : limb.kneeR);
-    drawLimb(side * hipW, hipY + 4, legRot, bend, legLen, legW, legCol, '#5A3B2E', 11, 4.8);
+    drawLimb(side * hipW, hipY + 4, legRot, bend, legLen, legW, legCol, '#8B5A3C', 11, 4.8);
   }
 
   // ------- Torso / outfit -------
@@ -1255,6 +1259,32 @@ export function drawVillageCharacter(ctx: CanvasRenderingContext2D, resident: Re
     // Little pattern dots on border.
     ctx.fillStyle = 'rgba(255,255,255,0.55)';
     for (let i = 0; i < 4; i++) { circle(ctx, -bodyW + 4 + i * 2, hemY - 16 - i * 14, 2.6); ctx.fill(); }
+  } else if (style === 'lungi') {
+    // Sleeveless ganjee / vest with a checked lungi wrapped at the waist.
+    ctx.beginPath();
+    ctx.moveTo(-shoulderW + 4, topY + 8);
+    ctx.quadraticCurveTo(0, topY - 6, shoulderW - 4, topY + 8);
+    ctx.quadraticCurveTo(bodyW + 6, topY + 34, bodyW + 2, hemY - 8);
+    ctx.quadraticCurveTo(0, hemY + 6, -bodyW - 2, hemY - 8);
+    ctx.quadraticCurveTo(-bodyW - 6, topY + 34, -shoulderW + 4, topY + 8);
+    ctx.closePath();
+    ctx.fillStyle = primary; ctx.fill(); ink(ctx, 5.5);
+    // Vest neckline.
+    ctx.beginPath(); ctx.moveTo(-14, topY + 6); ctx.quadraticCurveTo(0, topY + 28, 14, topY + 6); ink(ctx, 4.2);
+    // Lungi wrap over waist and legs.
+    ctx.beginPath();
+    ctx.moveTo(-bodyW - 6, hemY - 10);
+    ctx.quadraticCurveTo(0, hemY - 2, bodyW + 6, hemY - 10);
+    ctx.lineTo(bodyW + 12, hipY + legLen * 0.88);
+    ctx.quadraticCurveTo(0, hipY + legLen * 0.98, -bodyW - 12, hipY + legLen * 0.88);
+    ctx.closePath();
+    ctx.fillStyle = accentCol; ctx.fill(); ink(ctx, 5.2);
+    // Checked stripes on the lungi.
+    ctx.save(); ctx.clip();
+    ctx.strokeStyle = alphaInk(accentCol); ctx.lineWidth = 3;
+    for (let i = -3; i < 4; i++) { ctx.beginPath(); ctx.moveTo(i * 20, hemY - 24); ctx.lineTo(i * 20 + 12, hipY + legLen + 6); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(-bodyW - 14, hemY + 20); ctx.lineTo(bodyW + 14, hemY + 20); ctx.stroke();
+    ctx.restore();
   } else {
     // Panjabi / kurta.
     ctx.beginPath();
@@ -1289,25 +1319,32 @@ export function drawVillageCharacter(ctx: CanvasRenderingContext2D, resident: Re
   const hy = headY - (sleeping ? 3 : 0);
 
   if (isFemale) {
-    // Hijab drape behind face.
-    const drape = hijabLong ? 1.22 : 1.04;
+    // Black hair: bun behind the head, side locks, then the face on top.
     ctx.beginPath();
-    ctx.moveTo(hx - R * 1.16, hy + 4);
-    ctx.quadraticCurveTo(hx - R * 1.2, hy - R * 1.2, hx, hy - R * 1.24);
-    ctx.quadraticCurveTo(hx + R * 1.2, hy - R * 1.2, hx + R * 1.16, hy + 4);
-    ctx.quadraticCurveTo(hx + R * 1.22, hy + R * drape, hx + R * 0.84, hy + R * drape + 8);
-    ctx.lineTo(0, hy + R * drape + 12);
-    ctx.lineTo(hx - R * 0.84, hy + R * drape + 8);
-    ctx.quadraticCurveTo(hx - R * 1.22, hy + R * drape, hx - R * 1.16, hy + 4);
+    ctx.arc(hx + R * 0.98, hy - R * 0.1, R * 0.44, 0, Math.PI * 2);
+    ctx.fillStyle = hairCol; ctx.fill(); ink(ctx, 4.8);
+    ctx.beginPath();
+    ctx.ellipse(hx, hy - R * 0.34, R * 1.1, R * 0.96, 0, 0, Math.PI * 2);
+    ctx.fillStyle = hairCol; ctx.fill(); ink(ctx, 5.2);
+    // Face.
+    ctx.beginPath();
+    ctx.ellipse(hx, hy, R * 0.92, R * 0.98, 0, 0, Math.PI * 2);
+    ctx.fillStyle = skin; ctx.fill(); ink(ctx, 5.4);
+    // Side-parted hair over the forehead.
+    ctx.beginPath();
+    ctx.moveTo(hx - R * 0.95, hy - R * 0.16);
+    ctx.quadraticCurveTo(hx - R * 0.92, hy - R * 1.14, hx, hy - R * 1.12);
+    ctx.quadraticCurveTo(hx + R * 0.92, hy - R * 1.14, hx + R * 0.95, hy - R * 0.16);
+    ctx.quadraticCurveTo(hx + R * 0.7, hy - R * 0.6, hx + R * 0.22, hy - R * 0.6);
+    ctx.quadraticCurveTo(hx - R * 0.34, hy - R * 0.52, hx - R * 0.66, hy - R * 0.34);
     ctx.closePath();
-    ctx.fillStyle = headCol; ctx.fill(); ink(ctx, 5.5);
-    // Face opening.
-    ctx.beginPath();
-    ctx.ellipse(hx, hy + 2, R * 0.8, R * 0.9, 0, 0, Math.PI * 2);
-    ctx.fillStyle = skin; ctx.fill(); ink(ctx, 4.2);
-    // Hijab fold highlight.
-    ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(hx - R * 0.86, hy - R * 0.5); ctx.quadraticCurveTo(hx, hy - R * 1.08, hx + R * 0.86, hy - R * 0.5); ctx.stroke();
+    ctx.fillStyle = hairCol; ctx.fill(); ink(ctx, 5);
+    // Small red bindi.
+    circle(ctx, hx, hy - R * 0.42, R * 0.075);
+    ctx.fillStyle = '#D9303E'; ctx.fill();
+    // Gold nose ring.
+    circle(ctx, hx + R * 0.1, hy + R * 0.28, R * 0.08);
+    ctx.strokeStyle = '#F2C14E'; ctx.lineWidth = 2.6; ctx.stroke();
   } else {
     // Ears.
     for (const side of [-1, 1]) {
@@ -1317,20 +1354,19 @@ export function drawVillageCharacter(ctx: CanvasRenderingContext2D, resident: Re
     ctx.beginPath();
     ctx.ellipse(hx, hy, R * 0.94, R * 1.0, 0, 0, Math.PI * 2);
     ctx.fillStyle = skin; ctx.fill(); ink(ctx, 5.4);
-    // Topi.
-    const capCol = headCol;
+    // Black hair with a side sweep.
     ctx.beginPath();
-    ctx.moveTo(hx - R * 0.92, hy - R * 0.36);
-    ctx.quadraticCurveTo(hx - R * 0.86, hy - R * 1.22, hx, hy - R * 1.22);
-    ctx.quadraticCurveTo(hx + R * 0.86, hy - R * 1.22, hx + R * 0.92, hy - R * 0.36);
-    ctx.quadraticCurveTo(hx, hy - R * 0.62, hx - R * 0.92, hy - R * 0.36);
+    ctx.moveTo(hx - R * 0.98, hy - R * 0.16);
+    ctx.quadraticCurveTo(hx - R * 0.98, hy - R * 1.24, hx, hy - R * 1.2);
+    ctx.quadraticCurveTo(hx + R * 0.98, hy - R * 1.24, hx + R * 0.98, hy - R * 0.16);
+    ctx.quadraticCurveTo(hx + R * 0.74, hy - R * 0.6, hx + R * 0.34, hy - R * 0.64);
+    ctx.quadraticCurveTo(hx - R * 0.3, hy - R * 0.54, hx - R * 0.6, hy - R * 0.6);
+    ctx.quadraticCurveTo(hx - R * 0.84, hy - R * 0.54, hx - R * 0.98, hy - R * 0.16);
     ctx.closePath();
-    ctx.fillStyle = capCol; ctx.fill(); ink(ctx, 5.2);
-    ctx.beginPath(); ctx.moveTo(hx - R * 0.7, hy - R * 0.52); ctx.quadraticCurveTo(hx, hy - R * 0.74, hx + R * 0.7, hy - R * 0.52); ink(ctx, 3);
-    // Hair tuft at sides for younger men.
-    if (!isElder) {
-      ctx.fillStyle = '#2A1F2D';
-      for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(hx + side * R * 0.86, hy - R * 0.22, R * 0.12, R * 0.22, 0, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = hairCol; ctx.fill(); ink(ctx, 5.2);
+    if (isElder) {
+      ctx.strokeStyle = 'rgba(235,235,235,0.65)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(hx - R * 0.5, hy - R * 0.86); ctx.lineTo(hx - R * 0.26, hy - R * 0.9); ctx.moveTo(hx + R * 0.3, hy - R * 0.9); ctx.lineTo(hx + R * 0.54, hy - R * 0.82); ctx.stroke();
     }
   }
 
@@ -1356,7 +1392,7 @@ export function drawVillageCharacter(ctx: CanvasRenderingContext2D, resident: Re
 
   // Eyes: a deterministic blink every ~3.5 seconds, wide for surprise, tiny pupils for fear.
   const blinkPh = (opts.actionTime * 0.85 + (opts.phase || 0) * 0.41 + 0.6) % 3.6;
-  const blink = blinkPh < 0.13;
+  const blink = opts.blink || blinkPh < 0.13;
   for (const side of [-1, 1]) {
     const ex = hx + side * R * 0.4;
     const ey = hy + 0;
@@ -1365,19 +1401,25 @@ export function drawVillageCharacter(ctx: CanvasRenderingContext2D, resident: Re
       if (sad || sleeping) ctx.moveTo(ex - R * 0.22, ey); else ctx.moveTo(ex - R * 0.22, ey + 2);
       if (joy || blink) ctx.quadraticCurveTo(ex, ey - R * 0.24, ex + R * 0.22, ey + 2);
       else ctx.quadraticCurveTo(ex, ey + R * 0.12, ex + R * 0.22, ey);
-      ink(ctx, 4.2);
+      ink(ctx, 4.6);
     } else {
-      const wide = surprised ? 1.25 : scared ? 1.32 : joy ? 1.06 : 1;
+      const wide = surprised ? 1.25 : scared ? 1.32 : joy ? 1.08 : 1.04;
       ctx.beginPath();
-      ctx.ellipse(ex, ey, R * 0.2 * wide, R * 0.23 * wide, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#FFFFFF'; ctx.fill(); ink(ctx, 3.4);
+      ctx.ellipse(ex, ey, R * 0.22 * wide, R * 0.24 * wide, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#FFFFFF'; ctx.fill(); ink(ctx, 4.6);
       ctx.fillStyle = OUT;
-      const pupil = R * (scared ? 0.075 : 0.105) * wide;
+      const pupil = R * (scared ? 0.085 : 0.12) * wide;
       circle(ctx, ex + side * 1.5 + limb.headTurn * 2.5 + (scared ? -side * 1.5 : 0), ey + (sad ? 2 : 0) + (scared ? -1 : 0), pupil);
       ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,0.9)';
-      circle(ctx, ex + side * 1.5 + limb.headTurn * 2.5 - 2, ey - 2.4, R * 0.04);
+      circle(ctx, ex + side * 1.5 + limb.headTurn * 2.5 - 2.4, ey - 2.8, R * 0.05);
       ctx.fill();
+      // Thick kohl-like upper lash line with an outer wing.
+      ctx.strokeStyle = OUT; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ex - side * R * 0.18 * wide, ey - R * 0.22 * wide);
+      ctx.quadraticCurveTo(ex + side * R * 0.06, ey - R * 0.33 * wide, ex + side * R * 0.26 * wide, ey - R * 0.18 * wide);
+      ctx.stroke();
       if (sad) {
         // Droopy upper lid.
         ctx.beginPath(); ctx.moveTo(ex - R * 0.24, ey - R * 0.12); ctx.lineTo(ex + R * 0.24, ey - R * 0.04); ink(ctx, 3.4);
@@ -1494,7 +1536,7 @@ export function drawVillageCharacter(ctx: CanvasRenderingContext2D, resident: Re
   ctx.restore(); // head
 
   // ------- Arms (sleeves; hands in front later) -------
-  const sleeveCol = primary;
+  const sleeveCol = style === 'lungi' ? skin : primary;
   const armW = isChild ? 15 : 18;
   const shoulderX = shoulderW + 2;
   const armRotL = -limb.armL; // left side mirror

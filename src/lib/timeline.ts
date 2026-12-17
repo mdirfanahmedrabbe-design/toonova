@@ -10,7 +10,7 @@ import type {
   Tracks,
 } from '../types';
 import { clamp, mix } from './color';
-import { DEFAULT_EXPRESSION, DEFAULT_MOUTH, backgroundPreset, defaultPose } from './actorData';
+import { DEFAULT_EXPRESSION, DEFAULT_MOUTH, defaultPose, villageBackground } from './actorData';
 
 export function uid(prefix = 'k') {
   const rand =
@@ -116,7 +116,7 @@ export function evalBackground(keys: Keyframe<BackgroundValue>[], time: number, 
       }
     }
   }
-  return { preset: step.preset, color1: c1, color2: c2 };
+  return { preset: step.preset, color1: c1, color2: c2, ...(step.locationId ? { locationId: step.locationId } : {}) };
 }
 
 export interface SceneFrameState {
@@ -130,7 +130,7 @@ export interface SceneFrameState {
 
 export function sceneAt(project: Project, time: number): SceneFrameState {
   const fallbackPose = defaultPose(project.actor);
-  const fallbackBg = backgroundPreset('golden');
+  const fallbackBg = villageBackground('tin-house');
   return {
     background: evalBackground(project.tracks.background, time, fallbackBg),
     actor: project.actor,

@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import type { Actor, Expression, MouthShape } from '../types';
-import { BUILTIN_ACTORS, PROPORTIONS, actorHeight, backgroundPreset, defaultPose } from '../lib/actorData';
+import { BUILTIN_ACTORS, actorHeight, defaultPose, villageBackground } from '../lib/actorData';
 import { clamp } from '../lib/color';
 import { drawAvatar, drawCharacter, type RigLook } from '../lib/rig';
 import { renderScene, type GhostFrame } from '../lib/stageRender';
+import { drawVillageLocation } from '../lib/video/villageRender';
 
 export function ActorAvatar({
   actor,
@@ -62,24 +63,16 @@ export function CharacterPreview({
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    // Preview backdrop.
-    const g = ctx.createLinearGradient(0, 0, width, height);
-    g.addColorStop(0, '#22374a');
-    g.addColorStop(1, '#141a2c');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, width, height);
-    ctx.fillStyle = 'rgba(255,255,255,0.06)';
-    for (let y = 24; y < height; y += 34) for (let x = 24; x < width; x += 34) {
-      ctx.beginPath(); ctx.arc(x + ((y / 34) % 2) * 17, y, 2, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.fillStyle = 'rgba(94,230,184,0.10)';
-    ctx.beginPath(); ctx.arc(width * 0.5, height * 0.52, width * 0.36, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(94,230,184,0.22)';
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(width * 0.5, height * 0.52, width * 0.36, 0, Math.PI * 2); ctx.stroke();
-    const p = PROPORTIONS[actor.body];
+    // Village backdrop for the actor preview.
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(0, 0, width, height, 18);
+    ctx.clip();
+    ctx.scale(width / 1280, height / 720);
+    drawVillageLocation(ctx, 'yard', 0.9);
+    ctx.restore();
     const worldH = actorHeight(actor) + 36;
-    const s = Math.min((width * 0.7) / (p.shoulder * 2.5), (height * 0.82) / worldH);
+    const s = Math.min((width * 0.62) / 190, (height * 0.84) / worldH);
     ctx.save();
     ctx.translate(width / 2, height * 0.92);
     ctx.scale(s, s);
@@ -103,7 +96,7 @@ export function HeroDemo({ className = '' }: { className?: string }) {
     if (!ctx) return;
     const actor = BUILTIN_ACTORS[0];
     const base = defaultPose(actor);
-    const bg = backgroundPreset('golden');
+    const bg = villageBackground('yard');
     const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     const draw = (t: number) => {
@@ -125,7 +118,7 @@ export function HeroDemo({ className = '' }: { className?: string }) {
         rotation: Math.sin(local * 0.8) * 1.3,
         headTilt: Math.sin(local * 1.55) * 3.6 + (expression === 'happy' ? -1.5 : 0),
       };
-      renderScene(ctx, { background: bg, actor, pose, jaw, mouth, expression }, []);
+      renderScene(ctx, { background: bg, actor, pose, jaw, mouth, expression }, [], { time: local });
     };
 
     if (reduced) {
@@ -150,7 +143,7 @@ export function HeroDemo({ className = '' }: { className?: string }) {
     };
   }, []);
 
-  return <canvas ref={ref} className={`hero-demo-canvas ${className}`} aria-label="Animated Toonova character demo" />;
+  return <canvas ref={ref} className={`hero-demo-canvas ${className}`} aria-label="Animated village character demo in a village courtyard" />;
 }
 
 export function BackgroundThumb({ preset, selected, onClick }: { preset: string; selected: boolean; onClick: () => void }) {

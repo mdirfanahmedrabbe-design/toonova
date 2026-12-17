@@ -43,7 +43,12 @@ import {
   OUTFIT_OPTIONS,
   backgroundPreset,
   defaultPose,
+  residentToActor,
+  villageBackground,
 } from '../lib/actorData';
+import { VILLAGE_LOCATIONS } from '../lib/villageStyle';
+import { useWorld } from '../lib/world/store';
+import { LocationThumb } from '../components/VillageLocationCanvas';
 import { clamp } from '../lib/color';
 import {
   createBlankProject,
@@ -315,6 +320,15 @@ export function Studio({ profile, onGoHome, onGoPricing }: StudioProps) {
     isPlayingRef.current = isPlaying;
   }, [isPlaying]);
 
+  const world = useWorld();
+  const residentActors = useMemo(() => world.residents.map(residentToActor), [world.residents]);
+  const allActors = useMemo(() => [...actors, ...residentActors], [actors, residentActors]);
+  const [actorFilter, setActorFilter] = useState('');
+  const filteredActors = useMemo(() => {
+    const q = actorFilter.trim().toLowerCase();
+    if (!q) return allActors;
+    return allActors.filter((a) => a.name.toLowerCase().includes(q));
+  }, [allActors, actorFilter]);
   const customActors = actors.filter((a) => !a.builtin);
   const canCreateActor = profile.plan === 'pro' || customActors.length < FREE_ACTOR_LIMIT;
   const canCreateScene = profile.plan === 'pro' || projects.length < FREE_SCENE_LIMIT;
@@ -520,7 +534,7 @@ export function Studio({ profile, onGoHome, onGoPricing }: StudioProps) {
           value = evalStep(p.tracks.expression, t, 'neutral');
           break;
         case 'background':
-          value = evalBackground(p.tracks.background, t, backgroundPreset('golden'));
+          value = evalBackground(p.tracks.background, t, villageBackground('tin-house'));
           break;
       }
       const id = uid();
@@ -994,21 +1008,29 @@ export function Studio({ profile, onGoHome, onGoPricing }: StudioProps) {
                 <div className="panel-pane-head">
                   <div>
                     <h2>Cast library</h2>
-                    <p>{profile.plan === 'pro' ? `${customActors.length} custom · unlimited on Pro` : `${customActors.length}/${FREE_ACTOR_LIMIT} custom on Free`}</p>
+                    <p>{actors.length} studio actors · {world.residents.length} village residents</p>
                   </div>
                   <button type="button" className="btn btn-sm btn-secondary" onClick={openNewActor} aria-label="Create a new actor" title={canCreateActor ? 'Open the actor builder' : 'Free plan holds 3 custom actors'}>
                     <UserPlus size={14} /> New
                   </button>
                 </div>
+                <input
+                  type="search"
+                  className="actor-search"
+                  value={actorFilter}
+                  onChange={(e) => setActorFilter(e.target.value)}
+                  placeholder="Search village cast by name…"
+                  aria-label="Search cast by name"
+                />
                 <div className="actor-list">
-                  {actors.map((a) => {
+                  {filteredActors.map((a) => {
                     const current = project.actor.id === a.id;
                     return (
                       <div key={a.id} className={`actor-item ${current ? 'is-current' : ''}`}>
                         <span className="actor-item-avatar"><ActorAvatar actor={a} size={50} /></span>
                         <div className="actor-item-info">
                           <strong>{a.name}</strong>
-                          <small>{a.builtin ? 'Built-in' : 'Custom'} · {HAIR_OPTIONS.find((h) => h.id === a.hair)?.label} · {BODY_OPTIONS.find((b) => b.id === a.body)?.label}</small>
+                          <small>{a.villageLook ? 'Village resident' : a.builtin ? 'Built-in' : 'Custom'} · {OUTFIT_OPTIONS.find((o) => o.id === a.outfit)?.label ?? a.outfit}</small>
                           <div className="actor-item-actions">
                             {current ? (
                               <span className="in-scene-tag"><Check size={11} /> In scene</span>
@@ -1029,7 +1051,8 @@ export function Studio({ profile, onGoHome, onGoPricing }: StudioProps) {
                     );
                   })}
                 </div>
-                <p className="panel-note">Build an actor from modular parts, then use it here. “Use actor” replaces the cast member in the open scene and keeps the animation.</p>
+                {!filteredActors.length && <p className="panel-note">No cast member matches “{actorFilter}”.</p>}
+                <p className="panel-note">100 permanent village residents plus the studio actors. Each resident keeps its name, look and voice id. “Use actor” replaces the cast member in the open scene and keeps the animation.</p>
               </div>
             )}
 
@@ -1229,7 +1252,27 @@ export function Studio({ profile, onGoHome, onGoPricing }: StudioProps) {
               <p className="insp-note">We measure loudness and tone in your browser, then write jaw and mouth keys. The clip plays with the scene and goes into MP4 and WebM exports. MP3, WAV or M4A up to 3.5 MB.</p>
             </InspectorSection>
 
-            <InspectorSection title="Background" icon={<ImageIcon size={15} />} aside={<span className="badge-soft">Keys at playhead</span>}>
+            <InspectorSection title="Village background" icon={<ImageIcon size={15} />} aside={<span className="badge-soft">15 locations</span>}>
+              <div className="bg-loc-grid" role="group" aria-label="Village locations">
+                {VILLAGE_LOCATIONS.map((l) => {
+                  const active = scene.background.preset === 'village' && scene.background.locationId === l.id;
+                  return (
+                    <button
+                      key={l.id}
+                      type="button"
+                      className={`bg-loc ${active ? 'is-active' : ''}`}
+                      onClick={() => editTrack('background', villageBackground(l.id))}
+                      aria-pressed={active}
+                      title={`${l.nameBn} · ${l.name}`}
+                    >
+                      <LocationThumb id={l.id} width={160} height={90} />
+                      <span>{l.nameBn}</span>
+                      <small>{l.name}</small>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="insp-note">Pick a village location to place a background key at the playhead. The scene opens on a village location by default.</p>
               <div className="bg-grid">
                 {BG_PRESETS.map((p) => (
                   <button
@@ -1245,18 +1288,20 @@ export function Studio({ profile, onGoHome, onGoPricing }: StudioProps) {
                   </button>
                 ))}
               </div>
-              <div className="bg-color-row">
-                <label>
-                  <span>Top tint</span>
-                  <input type="color" value={scene.background.color1} onChange={(e) => editTrack('background', { ...scene.background, color1: e.target.value })} aria-label="Background top tint" />
-                </label>
-                <label>
-                  <span>Bottom tint</span>
-                  <input type="color" value={scene.background.color2} onChange={(e) => editTrack('background', { ...scene.background, color2: e.target.value })} aria-label="Background bottom tint" />
-                </label>
-                <button type="button" className="btn btn-xs btn-ghost" onClick={() => editTrack('background', backgroundPreset(scene.background.preset))}>Reset tint</button>
-              </div>
-              <p className="insp-note">Presets and tints add a background key at the playhead. Use the Assets tab for your own images.</p>
+              {scene.background.preset !== 'village' && (
+                <div className="bg-color-row">
+                  <label>
+                    <span>Top tint</span>
+                    <input type="color" value={scene.background.color1} onChange={(e) => editTrack('background', { ...scene.background, color1: e.target.value })} aria-label="Background top tint" />
+                  </label>
+                  <label>
+                    <span>Bottom tint</span>
+                    <input type="color" value={scene.background.color2} onChange={(e) => editTrack('background', { ...scene.background, color2: e.target.value })} aria-label="Background bottom tint" />
+                  </label>
+                  <button type="button" className="btn btn-xs btn-ghost" onClick={() => editTrack('background', backgroundPreset(scene.background.preset))}>Reset tint</button>
+                </div>
+              )}
+              <p className="insp-note">Plain colour backdrops are still available below. Use the Assets tab for your own images.</p>
             </InspectorSection>
           </div>
         </aside>

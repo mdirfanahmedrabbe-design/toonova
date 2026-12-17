@@ -121,6 +121,7 @@ export function Stage({
       }
     }
     renderScene(ctx, cur, project.layers, {
+      time: currentTime,
       ghostPrev,
       ghostNext,
       selectedActor: selected.actor,

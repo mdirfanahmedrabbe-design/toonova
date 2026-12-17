@@ -3,7 +3,7 @@
  * - Hashed build assets (assets/*) are cached on first use (cache first, they never change).
  * - /api/ requests (TTS voice) are never cached here; the page has its own line cache.
  */
-const VERSION = 'toonova-v1';
+const VERSION = 'toonova-v2';
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 

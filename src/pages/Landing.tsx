@@ -21,8 +21,12 @@ import {
 } from 'lucide-react';
 import type { Profile } from '../types';
 import { BUILTIN_ACTORS } from '../lib/actorData';
+import { VILLAGE_LOCATIONS } from '../lib/villageStyle';
 import { HeroDemo, ActorAvatar } from '../components/ActorCanvas';
+import { LocationThumb } from '../components/VillageLocationCanvas';
 import { Logo } from '../components/Logo';
+
+const SHOWCASE_LOCATIONS = ['tin-house', 'mud-house', 'yard', 'tube-well', 'pond', 'paddy-field', 'tea-stall', 'mosque'];
 
 export interface LandingProps {
   profile: Profile;
@@ -196,10 +200,10 @@ export function Landing({ profile, onOpenStudio, onOpenAgents, onPreviewPro, onS
           <div className="hero-glow hero-glow-b" aria-hidden="true" />
           <div className="container hero-inner">
             <div className="hero-copy">
-              <span className="eyebrow hero-eyebrow"><Sparkles size={13} /> Browser-based 2D animation studio</span>
-              <h1>Make your characters <span className="grad-text">talk.</span></h1>
+              <span className="eyebrow hero-eyebrow"><Sparkles size={13} /> Bengali village 2D animation studio</span>
+              <h1>Make your village characters <span className="grad-text">talk.</span></h1>
               <p className="hero-lede">
-                Toonova is a friendly 2D character animation and lip sync studio that lives in your browser. Build a cartoon actor, animate poses and expressions on a timeline, add voice-driven mouth shapes, and export a clean video. No install. No watermark.
+                Toonova is a friendly 2D animation and lip sync studio in your browser. Draw original Bengali village people in lungi, saree and vest, place them in 15 village locations, animate poses and expressions on a timeline, add voice-driven mouth shapes, and export a clean video. No install. No watermark.
               </p>
               <div className="hero-cta">
                 <button type="button" className="btn btn-primary btn-lg" onClick={onOpenStudio}>
@@ -250,9 +254,35 @@ export function Landing({ profile, onOpenStudio, onOpenAgents, onPreviewPro, onS
         <section className="stat-band" aria-label="Toonova at a glance">
           <div className="container stat-inner">
             <div><strong>7</strong><span>mouth shapes on the rig</span></div>
-            <div><strong>5</strong><span>tracks on the timeline</span></div>
-            <div><strong>720p – 4K</strong><span>clean export options</span></div>
+            <div><strong>15</strong><span>original village locations</span></div>
+            <div><strong>100</strong><span>village residents in the cast</span></div>
             <div><strong>0</strong><span>watermarks, ever</span></div>
+          </div>
+        </section>
+
+        {/* ------------------------------ Village world ---------------------------- */}
+        <section id="village" className="section village-section">
+          <div className="container">
+            <div className="section-head">
+              <span className="eyebrow"><Users size={13} /> The village world</span>
+              <h2>Flat colours, thick outlines, <span className="grad-text">a Bengali village.</span></h2>
+              <p>Every actor is an original village person: brown skin, black hair, big kohl-lined eyes, and lungi, saree, vest or panjabi. Every scene can open in one of 15 hand-drawn village locations. Pick any of the 100 permanent residents from the studio cast library.</p>
+            </div>
+            <div className="village-grid">
+              {SHOWCASE_LOCATIONS.map((id) => {
+                const loc = VILLAGE_LOCATIONS.find((l) => l.id === id) ?? VILLAGE_LOCATIONS[0];
+                return (
+                  <button key={id} type="button" className="village-card" onClick={onOpenStudio} title={`Open the studio with ${loc.name}`}>
+                    <LocationThumb id={id} width={320} height={180} time={0.8} />
+                    <span className="village-card-text">
+                      <strong>{loc.nameBn}</strong>
+                      <small>{loc.name}</small>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="village-more">All 15 locations — tin house, mud house, yard, tubewell, pond, paddy field, vegetable garden, market, tea stall, school, brick road, big tree, bamboo grove and river — are in the studio background picker.</p>
           </div>
         </section>
 

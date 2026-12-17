@@ -12,6 +12,8 @@ import type {
   Pose,
   RestMouthId,
 } from '../types';
+import type { Resident } from './world/types';
+import { VILLAGE_LOCATIONS } from './villageStyle';
 
 export const BODY_OPTIONS: { id: BodyId; label: string }[] = [
   { id: 'slim', label: 'Slim' },
@@ -56,23 +58,28 @@ export const REST_MOUTH_OPTIONS: { id: RestMouthId; label: string }[] = [
 ];
 
 export const OUTFIT_OPTIONS: { id: OutfitId; label: string }[] = [
-  { id: 'hoodie', label: 'Hoodie' },
+  { id: 'panjabi', label: 'Panjabi' },
+  { id: 'saree', label: 'Saree' },
+  { id: 'lungi', label: 'Lungi + vest' },
+  { id: 'frock', label: 'Frock' },
   { id: 'tee', label: 'T-shirt' },
+  { id: 'hoodie', label: 'Hoodie' },
   { id: 'jacket', label: 'Jacket' },
   { id: 'sweater', label: 'Sweater' },
 ];
 
 export const SKIN_TONES = [
-  { name: 'Porcelain', value: '#FFE0CC' },
-  { name: 'Peach', value: '#F3C29D' },
-  { name: 'Honey', value: '#E7AE7C' },
-  { name: 'Amber', value: '#D0905F' },
-  { name: 'Cocoa', value: '#A96845' },
-  { name: 'Espresso', value: '#7A4B32' },
-  { name: 'Deep umber', value: '#5A3524' },
+  { name: 'Wheat brown', value: '#C98B5A' },
+  { name: 'Golden brown', value: '#D9A06B' },
+  { name: 'Deep brown', value: '#B5764A' },
+  { name: 'Earth brown', value: '#8E5A3A' },
+  { name: 'Dark brown', value: '#6E4329' },
+  { name: 'Light tan', value: '#F0C29B' },
+  { name: 'Fair', value: '#FFE0CC' },
 ];
 
 export const HAIR_COLORS = [
+  { name: 'Black', value: '#1B1515' },
   { name: 'Ink', value: '#2A1F2D' },
   { name: 'Espresso', value: '#4A2F27' },
   { name: 'Chestnut', value: '#7A4A2E' },
@@ -85,6 +92,7 @@ export const HAIR_COLORS = [
 ];
 
 export const EYE_COLORS = [
+  { name: 'Dark brown', value: '#3B2318' },
   { name: 'Brown', value: '#6B4423' },
   { name: 'Amber', value: '#C37B2B' },
   { name: 'Green', value: '#3E8E5A' },
@@ -95,15 +103,16 @@ export const EYE_COLORS = [
 ];
 
 export const OUTFIT_COLORS = [
+  { name: 'Red', value: '#E2574C' },
+  { name: 'Marigold', value: '#F2A23B' },
   { name: 'Coral', value: '#F26B4E' },
-  { name: 'Mint', value: '#2EC4B6' },
-  { name: 'Violet', value: '#7C5CFF' },
-  { name: 'Sky', value: '#3B82F6' },
+  { name: 'Leaf green', value: '#2F8F6B' },
+  { name: 'Sky blue', value: '#3B6FD4' },
+  { name: 'Gulabi', value: '#D94F8A' },
   { name: 'Sunshine', value: '#F4B740' },
-  { name: 'Rose', value: '#E85D8D' },
-  { name: 'Leaf', value: '#4C9F70' },
-  { name: 'Charcoal', value: '#343A4A' },
+  { name: 'Violet', value: '#7A4FB5' },
   { name: 'Cream', value: '#EFE6DA' },
+  { name: 'Charcoal', value: '#343A4A' },
 ];
 
 export const MOUTH_SHAPES: { id: MouthShape; label: string }[] = [
@@ -145,8 +154,18 @@ export function backgroundPreset(id: BgPresetId): BackgroundValue {
   return { preset: p.id, color1: p.color1, color2: p.color2 };
 }
 
+export const DEFAULT_VILLAGE_LOCATION = 'tin-house';
+
+/** Village location background value (all 15 original locations). */
+export function villageBackground(locationId?: string): BackgroundValue {
+  const loc = VILLAGE_LOCATIONS.find((l) => l.id === locationId) ?? VILLAGE_LOCATIONS[0];
+  return { preset: 'village', locationId: loc.id, color1: loc.palette[0], color2: loc.palette[1] };
+}
+
 export const DEFAULT_EXPRESSION: Expression = 'neutral';
 export const DEFAULT_MOUTH: MouthShape = 'closed';
+
+/* ------------------------ Village cast (built-in actors) ------------------------ */
 
 export const BUILTIN_ACTORS: Actor[] = [
   {
@@ -154,15 +173,17 @@ export const BUILTIN_ACTORS: Actor[] = [
     name: 'Milo',
     builtin: true,
     body: 'average',
-    skin: '#F3C29D',
+    skin: '#C98B5A',
     hair: 'short',
-    hairColor: '#3A2A2A',
-    eyes: 'round',
-    eyeColor: '#6B4423',
-    brows: 'soft',
-    mouth: 'smile',
-    outfit: 'hoodie',
-    outfitColor: '#F26B4E',
+    hairColor: '#1B1515',
+    eyes: 'wide',
+    eyeColor: '#3B2318',
+    brows: 'bold',
+    mouth: 'grin',
+    outfit: 'lungi',
+    outfitColor: '#F2A23B',
+    gender: 'male',
+    age: 12,
     createdAt: 0,
   },
   {
@@ -170,15 +191,17 @@ export const BUILTIN_ACTORS: Actor[] = [
     name: 'Nova',
     builtin: true,
     body: 'tall',
-    skin: '#A96845',
-    hair: 'curly',
-    hairColor: '#2A1F2D',
-    eyes: 'sparkle',
-    eyeColor: '#6D4CFF',
+    skin: '#B5764A',
+    hair: 'bun',
+    hairColor: '#1B1515',
+    eyes: 'round',
+    eyeColor: '#3B2318',
     brows: 'arched',
-    mouth: 'grin',
-    outfit: 'jacket',
-    outfitColor: '#7C5CFF',
+    mouth: 'smile',
+    outfit: 'saree',
+    outfitColor: '#E2574C',
+    gender: 'female',
+    age: 28,
     createdAt: 0,
   },
   {
@@ -186,31 +209,66 @@ export const BUILTIN_ACTORS: Actor[] = [
     name: 'Juno',
     builtin: true,
     body: 'petite',
-    skin: '#FFE0CC',
-    hair: 'bob',
-    hairColor: '#E6B450',
-    eyes: 'almond',
-    eyeColor: '#2A9D9A',
-    brows: 'straight',
-    mouth: 'neutral',
-    outfit: 'sweater',
-    outfitColor: '#2EC4B6',
+    skin: '#D9A06B',
+    hair: 'long',
+    hairColor: '#1B1515',
+    eyes: 'sparkle',
+    eyeColor: '#3B2318',
+    brows: 'soft',
+    mouth: 'grin',
+    outfit: 'frock',
+    outfitColor: '#2F8F6B',
+    gender: 'female',
+    age: 9,
     createdAt: 0,
   },
 ];
 
 export const NEW_ACTOR_BASE: Omit<Actor, 'id' | 'name' | 'createdAt'> = {
   body: 'average',
-  skin: '#F3C29D',
-  hair: 'bob',
-  hairColor: '#4A2F27',
-  eyes: 'round',
-  eyeColor: '#6B4423',
-  brows: 'soft',
+  skin: '#C98B5A',
+  hair: 'short',
+  hairColor: '#1B1515',
+  eyes: 'wide',
+  eyeColor: '#3B2318',
+  brows: 'bold',
   mouth: 'smile',
-  outfit: 'hoodie',
-  outfitColor: '#7C5CFF',
+  outfit: 'panjabi',
+  outfitColor: '#F26B4E',
+  gender: 'male',
+  age: 30,
 };
+
+/** Convert a permanent village resident into a studio actor. Keeps id, name, look and voice id. */
+export function residentToActor(r: Resident): Actor {
+  const l = r.look;
+  const isFemale = r.gender === 'female';
+  const isChild = r.age < 16;
+  const body: BodyId = l.build === 'sturdy' ? 'stocky' : isChild ? 'petite' : l.build === 'slim' || r.age >= 58 ? 'slim' : 'average';
+  const hair: HairId = isFemale ? (isChild ? 'ponytail' : l.hijabStyle === 'long' ? 'long' : 'bun') : 'short';
+  const eyes: EyeId = l.eyeStyle === 'almond' ? 'almond' : l.eyeStyle === 'smiling' ? 'sparkle' : 'wide';
+  const outfit: OutfitId = isFemale ? (isChild ? 'frock' : 'saree') : isChild ? 'panjabi' : l.hasBeard || r.age >= 50 ? 'panjabi' : 'lungi';
+  return {
+    id: r.id,
+    name: r.name,
+    builtin: true,
+    body,
+    skin: l.skin,
+    hair,
+    hairColor: '#1B1515',
+    eyes,
+    eyeColor: '#3B2318',
+    brows: l.ageLines ? 'bold' : isFemale ? 'arched' : 'bold',
+    mouth: l.eyeStyle === 'smiling' ? 'grin' : 'smile',
+    outfit,
+    outfitColor: l.outfitPrimary,
+    gender: r.gender,
+    age: r.age,
+    voiceId: r.voiceId,
+    villageLook: l,
+    createdAt: 0,
+  };
+}
 
 export interface Proportions {
   leg: number;

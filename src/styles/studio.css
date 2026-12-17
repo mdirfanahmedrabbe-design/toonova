@@ -172,3 +172,14 @@ input[type='range']:focus-visible { outline: 2px solid rgba(255, 122, 102, 0.65)
 .seg-toggle button:hover { color: var(--text); }
 .seg-toggle button.is-active { background: rgba(255, 255, 255, 0.1); color: var(--text); }
 .insp-btn-row { display: flex; flex-wrap: wrap; gap: 5px; }
+
+/* Village location picker */
+.bg-loc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; max-height: 340px; overflow-y: auto; padding-right: 2px; }
+.bg-loc { display: flex; flex-direction: column; gap: 1px; padding: 0 0 5px; overflow: hidden; border-radius: 10px; border: 2px solid transparent; background: rgba(255, 255, 255, 0.04); color: var(--muted); font-size: 10px; font-weight: 600; text-align: left; cursor: pointer; }
+.bg-loc canvas { border-radius: 0; }
+.bg-loc > span { padding: 3px 5px 0; font-size: 9.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bg-loc > small { padding: 0 5px; font-size: 8px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bg-loc:hover { border-color: rgba(255, 255, 255, 0.2); }
+.bg-loc.is-active { border-color: #ffd166; background: rgba(255, 209, 102, 0.12); }
+.actor-search { width: 100%; margin-bottom: 8px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--text); font-size: 11.5px; }
+.actor-search::placeholder { color: var(--dim); }
