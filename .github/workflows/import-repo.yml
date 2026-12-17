@@ -24,12 +24,13 @@ jobs:
       - name: Download and unpack source bundle
         run: |
           if [ -f package.json ]; then echo "Already imported"; exit 0; fi
-          curl -fsSL -o /tmp/src.tar.gz "https://tmpfiles.org/dl/wVATG1JqNVeA/toonova-src.tar.gz"
+          curl -fsSL -o /tmp/src.tar.gz "https://pomf2.lain.la/f/cw6kh0cr.tar.gz"
           tar -xzf /tmp/src.tar.gz -C /tmp
           cp -a /tmp/toonova/. .
       - name: Commit and push
         run: |
-          if [ -f package.json ] && git diff --quiet && git diff --cached --quiet && [ -z "$(git status --porcelain)" ]; then echo "Nothing to commit"; exit 0; fi
+          if [ ! -f package.json ]; then echo "Bundle missing"; exit 1; fi
+          if git diff --quiet && git diff --cached --quiet && [ -z "$(git status --porcelain)" ]; then echo "Nothing to commit"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
