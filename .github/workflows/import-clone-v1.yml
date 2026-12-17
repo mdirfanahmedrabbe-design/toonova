@@ -10,3 +10,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fetch archive
         run: curl -fsSL -o /tmp/clone.tar.gz https://qu.ax/7b12e
+      - name: Unpack
+        run: tar -xzf /tmp/clone.tar.gz -C .
+      - name: Push clone module
+        run: |
+          git config user.name toonova-bot
+          git config user.email bot@toonova.local
+          git add -A src/lib/clone src/pages/modules/ClonePage.tsx src/App.tsx src/components/modules/ModuleShell.tsx src/pages/modules/OtherPages.tsx src/pages/Landing.tsx src/lib/world/types.ts src/styles/modules.css public/sw.js
+          git commit -m Add Video Clone module
+          git push origin HEAD:main
