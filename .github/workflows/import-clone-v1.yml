@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Fetch archive
-        run: curl -fsSL -o /tmp/clone.tar.gz https://qu.ax/7b12e
+        run: curl -fsSL -o /tmp/clone.tar.gz https://pomf2.lain.la/f/vlpinf2p.tar.gz
       - name: Unpack
         run: tar -xzf /tmp/clone.tar.gz -C .
       - name: Push clone module
