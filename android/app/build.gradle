@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The web app address the APK loads. Set with -PtoonovaUrl=https://your-toonova-host/ (or in gradle.properties).
+// When it is empty the app asks for the address on first run and remembers it.
+def appUrl = (project.findProperty('toonovaUrl') ?: '').toString().trim()
+def ksFile = System.getenv('KEYSTORE_FILE')
+def hasKeystore = ksFile != null && new File(ksFile).exists()
+
+android {
+    namespace 'com.toonova.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.toonova.app'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+        buildConfigField 'String', 'APP_URL', '"' + appUrl.replace('\\', '\\\\').replace('"', '\\"') + '"'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        if (hasKeystore) {
+            release {
+                storeFile new File(ksFile)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+        release {
+            // No shrinking: the app is one small Activity and needs no extra keep rules.
+            minifyEnabled false
+            if (hasKeystore) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+// No library dependencies: only the Android framework and one WebView.

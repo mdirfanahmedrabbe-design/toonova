@@ -1,0 +1,35 @@
+{
+  "name": "toonova",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "typecheck": "tsc --noEmit",
+    "start": "node server.mjs",
+    "serve:prod": "node server.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.1.1",
+    "@fontsource-variable/dm-sans": "^5.1.1",
+    "gifenc": "^1.0.3",
+    "lucide-react": "^0.468.0",
+    "mp4-muxer": "^5.2.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "webm-muxer": "^5.1.4"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "~5.7.2",
+    "vite": "^6.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "description": "Toonova — Bengali village cartoon studio (web app, PWA, Android WebView app)"
+}
