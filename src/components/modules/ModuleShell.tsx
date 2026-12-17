@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Bot,
   Clapperboard,
+  Copy,
   FileText,
   Film,
   Home,
@@ -29,9 +30,11 @@ export type ModuleKey =
   | 'text-to-video'
   | 'photo-to-character'
   | 'video-to-video'
+  | 'clone'
   | 'text-to-character'
   | 'agentics'
   | 'agentics/video-editing'
+  | 'agentics/video-clone'
   | 'editor'
   | 'settings';
 
@@ -42,9 +45,11 @@ export const MODULE_ROUTES: Record<ModuleKey, string> = {
   'text-to-video': '#/app/text-to-video',
   'photo-to-character': '#/app/photo-to-character',
   'video-to-video': '#/app/video-to-video',
+  clone: '#/app/clone',
   'text-to-character': '#/app/text-to-character',
   agentics: '#/app/agentics',
   'agentics/video-editing': '#/app/agentics/video-editing',
+  'agentics/video-clone': '#/app/agentics/video-clone',
   editor: '#/app/editor',
   settings: '#/app/settings',
 };
@@ -56,9 +61,11 @@ export const MODULE_TITLES: Record<ModuleKey, string> = {
   'text-to-video': 'Text To Video',
   'photo-to-character': 'Photo To Character Creation',
   'video-to-video': 'Video To Video',
+  clone: 'Video Clone',
   'text-to-character': 'Text To Character Creation',
   agentics: 'Agentics',
   'agentics/video-editing': 'Video Editing Automation',
+  'agentics/video-clone': 'Video Clone Automation',
   editor: 'Timeline Editor',
   settings: 'Model Keys & Pool',
 };
@@ -70,9 +77,11 @@ const NAV: { key: ModuleKey; label: string; icon: typeof Home; sub?: boolean }[]
   { key: 'text-to-video', label: 'Text To Video', icon: FileText },
   { key: 'photo-to-character', label: 'Photo To Character', icon: ImageIcon },
   { key: 'video-to-video', label: 'Video To Video', icon: Video },
+  { key: 'clone', label: 'Video Clone', icon: Copy },
   { key: 'text-to-character', label: 'Text To Character', icon: Type },
   { key: 'agentics', label: 'Agentics', icon: Bot },
   { key: 'agentics/video-editing', label: 'Video Editing Automation', icon: Scissors, sub: true },
+  { key: 'agentics/video-clone', label: 'Video Clone Automation', icon: Copy, sub: true },
   { key: 'editor', label: 'Timeline Editor', icon: Film },
 ];
 

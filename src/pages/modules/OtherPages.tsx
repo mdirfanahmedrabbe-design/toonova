@@ -6,6 +6,7 @@ import {
   Camera,
   Check,
   Clapperboard,
+  Copy,
   FileText,
   Film,
   Image as ImageIcon,
@@ -67,6 +68,7 @@ function referenceDetail(a: VideoAnalysis): string {
 /* ---------------------------------- Home ----------------------------------- */
 
 const QUICK_LINKS: { href: string; title: string; text: string; icon: typeof Bot; tone: string }[] = [
+  { href: '#/app/clone', title: 'Video Clone', text: 'যেকোনো ভিডিও দিন — এজেন্টরা দেখে নতুন চরিত্র ও আলাদা ব্যাকগ্রাউন্ড দিয়ে ক্লোন ভিডিও বানায়। Unlimited on-device.' , icon: Copy, tone: 'mint' },
   { href: '#/app/agentics', title: 'Agentics', text: 'One instruction → coordinator → parallel roles → one saved scene plan.', icon: Bot, tone: 'coral' },
   { href: '#/app/editor', title: 'Timeline Editor', text: 'Multi-track editor: scenes, overlays, titles, voice, music, SFX, filters and keyframes. Export MP4/WebM.', icon: Film, tone: 'blue' },
   { href: '#/app/characters', title: 'My Character', text: '100 permanent village residents with look, voice and default actions.', icon: Users, tone: 'mint' },
@@ -97,7 +99,8 @@ export function HomePage() {
           <h1>Your village studio, <span className="grad-text">run by agents.</span></h1>
           <p>One message, one goal. The agent coordinator saves a complete scene plan to your project. Auto-edit fills a real multi-track timeline, then Toonova renders it in your browser: village locations, full-body characters with actions and lip sync, Bengali voices, captions, title card and music — exported as MP4/WebM with no watermark.</p>
           <div className="mod-hero-actions">
-            <a href="#/app/agentics" className="btn btn-primary btn-lg"><Bot size={17} /> Open Agentics <ArrowRight size={16} /></a>
+            <a href="#/app/clone" className="btn btn-primary btn-lg"><Copy size={17} /> Video Clone <ArrowRight size={16} /></a>
+            <a href="#/app/agentics" className="btn btn-secondary btn-lg"><Bot size={17} /> Open Agentics</a>
             <a href="#/app/characters" className="btn btn-secondary btn-lg"><Users size={17} /> Meet the residents</a>
             <a href="#/studio" className="btn btn-secondary btn-lg"><Clapperboard size={17} /> Studio Editor</a>
           </div>

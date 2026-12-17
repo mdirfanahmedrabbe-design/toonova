@@ -170,6 +170,7 @@ export function Landing({ profile, onOpenStudio, onOpenAgents, onPreviewPro, onS
             <a href="#how-it-works">How it works</a>
             <a href="#pricing">Pricing</a>
             <a href="#faq">FAQ</a>
+            <a href="#/app/clone">Video Clone</a>
             <a href="#/app">Agent studio</a>
           </nav>
           <div className="nav-actions">
@@ -187,6 +188,7 @@ export function Landing({ profile, onOpenStudio, onOpenAgents, onPreviewPro, onS
             <a href="#how-it-works" onClick={closeMenu}>How it works</a>
             <a href="#pricing" onClick={closeMenu}>Pricing</a>
             <a href="#faq" onClick={closeMenu}>FAQ</a>
+            <a href="#/app/clone" onClick={closeMenu}>Video Clone — যেকোনো ভিডিওর নতুন ক্লোন</a>
             <a href="#/app" onClick={closeMenu}>Agent studio</a>
             <button type="button" className="btn btn-primary" onClick={() => { closeMenu(); onOpenStudio(); }}>Open studio <ArrowRight size={15} /></button>
           </div>
@@ -523,7 +525,10 @@ export function Landing({ profile, onOpenStudio, onOpenAgents, onPreviewPro, onS
                 <h2>Your first talking scene is one click away.</h2>
                 <p>Open the studio, press play on the demo, and make Milo say something new.</p>
               </div>
-              <button type="button" className="btn btn-primary btn-lg cta-btn" onClick={onOpenStudio}>Open the studio — free <ArrowRight size={17} /></button>
+              <div className="hero-cta" style={{ flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                <a href="#/app/clone" className="btn btn-secondary btn-lg">Open Video Clone <ArrowRight size={17} /></a>
+                <button type="button" className="btn btn-primary btn-lg cta-btn" onClick={onOpenStudio}>Open the studio — free <ArrowRight size={17} /></button>
+              </div>
             </div>
           </div>
         </section>

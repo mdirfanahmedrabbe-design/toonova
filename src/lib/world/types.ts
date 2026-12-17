@@ -125,6 +125,9 @@ export interface DialogueLine {
   emotion: string;
   /** Full-body action the speaker performs while saying this line (Bangla or English action name). */
   action?: string;
+  /** Video Clone: optional dialogue start/end time inside the shot (seconds). */
+  start?: number;
+  end?: number;
 }
 
 export interface NewResidentDraft {

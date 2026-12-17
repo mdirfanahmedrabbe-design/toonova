@@ -16,6 +16,7 @@ const StoryToVideoPage = lazy(() => import('./pages/modules/PlanPages').then((m)
 const TextToVideoPage = lazy(() => import('./pages/modules/PlanPages').then((m) => ({ default: m.TextToVideoPage })));
 const VideoEditingPage = lazy(() => import('./pages/modules/VideoEditingPage').then((m) => ({ default: m.VideoEditingPage })));
 const EditorPage = lazy(() => import('./pages/modules/EditorPage'));
+const ClonePage = lazy(() => import('./pages/modules/ClonePage'));
 
 type Route = { name: 'landing'; section?: string } | { name: 'studio' } | { name: 'module'; key: ModuleKey };
 
@@ -26,9 +27,11 @@ const MODULE_KEYS: ModuleKey[] = [
   'text-to-video',
   'photo-to-character',
   'video-to-video',
+  'clone',
   'text-to-character',
   'agentics',
   'agentics/video-editing',
+  'agentics/video-clone',
   'editor',
   'settings',
 ];
@@ -66,6 +69,10 @@ function renderModule(key: ModuleKey) {
       return <PhotoToCharacterPage />;
     case 'video-to-video':
       return <VideoToVideoPage />;
+    case 'clone':
+      return <ClonePage mode="single" />;
+    case 'agentics/video-clone':
+      return <ClonePage mode="automation" />;
     case 'text-to-character':
       return <TextToCharacterPage />;
     case 'agentics':
